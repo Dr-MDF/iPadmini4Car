@@ -2,6 +2,8 @@
 
 **by Dr.MDF**
 
+![iPadmini4Car: Waze and the dashboard side by side](docs/screenshot.png)
+
 iPadmini4Car turns a jailbroken iPad mini 4 into a dedicated car screen: your
 navigation app on one side, a big driver-friendly dashboard on the other, and
 it wakes up and goes to sleep with the car.

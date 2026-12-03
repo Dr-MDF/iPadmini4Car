@@ -1,0 +1,17 @@
+"Language" = "언어";
+"Battery %d%%" = "배터리 %d%%";
+"  ·  Too hot! Move it out of the sun" = "  ·  너무 뜨겁습니다! 햇빛을 피하세요";
+"Nothing playing" = "재생 중인 항목 없음";
+"Loading…" = "불러오는 중…";
+"⌄  Scroll down for places and calls" = "⌄  아래로 스크롤해 장소와 통화 보기";
+"Shortcuts" = "단축키";
+"Navigation: %@ ▾" = "내비게이션: %@ ▾";
+"Navigation app" = "내비게이션 앱";
+"Drag to reorder · Long-press to remove · Places come from your Waze favorites" = "드래그해 순서 변경 · 길게 눌러 제거 · 장소는 Waze 즐겨찾기에서";
+"Recent calls" = "최근 통화";
+"Contact" = "연락처";
+"Show hidden Waze places" = "숨긴 Waze 장소 보기";
+"Remove contact" = "연락처 제거";
+"Hide (stays in Waze)" = "숨기기 (Waze에는 유지)";
+"Home" = "집";
+"Work" = "직장";

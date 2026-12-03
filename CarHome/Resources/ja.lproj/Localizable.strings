@@ -1,0 +1,17 @@
+"Language" = "言語";
+"Battery %d%%" = "バッテリー %d%%";
+"  ·  Too hot! Move it out of the sun" = "  ·  高温です！日なたから移動してください";
+"Nothing playing" = "再生していません";
+"Loading…" = "読み込み中…";
+"⌄  Scroll down for places and calls" = "⌄  下にスクロールして場所と通話";
+"Shortcuts" = "ショートカット";
+"Navigation: %@ ▾" = "ナビ：%@ ▾";
+"Navigation app" = "ナビアプリ";
+"Drag to reorder · Long-press to remove · Places come from your Waze favorites" = "ドラッグで並べ替え · 長押しで削除 · 場所はWazeのお気に入りから";
+"Recent calls" = "最近の通話";
+"Contact" = "連絡先";
+"Show hidden Waze places" = "非表示のWaze地点を表示";
+"Remove contact" = "連絡先を削除";
+"Hide (stays in Waze)" = "非表示（Wazeには残る）";
+"Home" = "自宅";
+"Work" = "職場";

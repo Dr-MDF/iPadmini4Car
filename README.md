@@ -16,9 +16,12 @@ at the same time.
   now-playing with artwork, large play/pause/skip buttons, a draggable
   progress bar, thick volume and brightness sliders, and an audio output
   picker (Bluetooth / car stereo).
-- **English or Hebrew**: the globe button next to the audio picker switches
-  the dashboard's language (and right-to-left layout). The first launch
-  follows the iPad's language.
+- **16 languages**: English, Hebrew, Arabic, Russian, Ukrainian, Spanish,
+  French, German, Italian, Portuguese, Turkish, Polish, Dutch, Chinese
+  (Simplified), Japanese and Korean, with right-to-left layout for Hebrew and
+  Arabic. The first launch follows the iPad's language. The globe button
+  next to the audio picker switches between the iPad's languages and English.
+  To add a language, edit `tools-dev/gen_strings.py` and run it.
 - **Split View with your navigation app.** Opens automatically side by side
   and remembers the split ratio you drag to.
 - **Choose your navigation app**: Waze (default), Google Maps or Apple Maps

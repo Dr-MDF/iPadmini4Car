@@ -1,0 +1,17 @@
+"Language" = "语言";
+"Battery %d%%" = "电池 %d%%";
+"  ·  Too hot! Move it out of the sun" = "  ·  温度过高！请移出阳光";
+"Nothing playing" = "未在播放";
+"Loading…" = "正在载入…";
+"⌄  Scroll down for places and calls" = "⌄  向下滚动查看地点和通话";
+"Shortcuts" = "快捷方式";
+"Navigation: %@ ▾" = "导航：%@ ▾";
+"Navigation app" = "导航应用";
+"Drag to reorder · Long-press to remove · Places come from your Waze favorites" = "拖动以排序 · 长按以移除 · 地点来自你的 Waze 收藏";
+"Recent calls" = "最近通话";
+"Contact" = "联系人";
+"Show hidden Waze places" = "显示隐藏的 Waze 地点";
+"Remove contact" = "移除联系人";
+"Hide (stays in Waze)" = "隐藏（保留在 Waze 中）";
+"Home" = "家";
+"Work" = "公司";

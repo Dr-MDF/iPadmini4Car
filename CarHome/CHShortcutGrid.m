@@ -101,7 +101,7 @@
     CHTileCell *cell = [cv dequeueReusableCellWithReuseIdentifier:@"t" forIndexPath:ip];
     UIImageSymbolConfiguration *cfg = [UIImageSymbolConfiguration configurationWithPointSize:30 weight:UIImageSymbolWeightSemibold];
     if (ip.item == (NSInteger)_items.count) {
-        cell.title.text = L(@"Contact", @"איש קשר");
+        cell.title.text = T(@"Contact");
         cell.icon.image = [UIImage systemImageNamed:@"plus" withConfiguration:cfg];
         cell.contentView.backgroundColor = [UIColor colorWithWhite:0.18 alpha:1];
         return cell;
@@ -140,7 +140,7 @@
     __weak typeof(self) weakSelf = self;
     if (ip.item == (NSInteger)_items.count) {
         return [UIContextMenuConfiguration configurationWithIdentifier:nil previewProvider:nil actionProvider:^UIMenu *(NSArray *s) {
-            return [UIMenu menuWithChildren:@[[UIAction actionWithTitle:L(@"Show hidden Waze places", @"להחזיר מקומות מוסתרים מ-Waze")
+            return [UIMenu menuWithChildren:@[[UIAction actionWithTitle:T(@"Show hidden Waze places")
                 image:[UIImage systemImageNamed:@"arrow.uturn.backward"] identifier:nil handler:^(UIAction *a) {
                     [CHStore unhideAllPlaces];
                     [weakSelf reload];
@@ -148,7 +148,7 @@
         }];
     }
     CHShortcut *s = _items[ip.item];
-    NSString *title = s.kind == CHShortcutContact ? L(@"Remove contact", @"להסיר איש קשר") : L(@"Hide (stays in Waze)", @"להסתיר (נשאר ב-Waze)");
+    NSString *title = s.kind == CHShortcutContact ? T(@"Remove contact") : T(@"Hide (stays in Waze)");
     return [UIContextMenuConfiguration configurationWithIdentifier:nil previewProvider:nil actionProvider:^UIMenu *(NSArray *x) {
         UIAction *remove = [UIAction actionWithTitle:title image:[UIImage systemImageNamed:@"minus.circle"]
                                           identifier:nil handler:^(UIAction *a) {

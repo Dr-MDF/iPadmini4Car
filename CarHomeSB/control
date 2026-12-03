@@ -1,0 +1,9 @@
+Package: com.drmdf.carhomesb
+Name: CarHomeSB
+Version: 1.0.1
+Architecture: iphoneos-arm64
+Description: SpringBoard helper for the CarHome app (split view, power automation).
+Maintainer: Dr.MDF
+Author: Dr.MDF
+Section: Tweaks
+Depends: mobilesubstrate (>= 0.9.5000), firmware (>= 15.0)

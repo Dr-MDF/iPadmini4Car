@@ -1,0 +1,5 @@
+#!/bin/sh
+# CarHome by Dr.MDF - MIT License
+launchctl unload /var/jb/Library/LaunchDaemons/com.drmdf.carprio.plist 2>/dev/null
+launchctl load /var/jb/Library/LaunchDaemons/com.drmdf.carprio.plist
+exit 0

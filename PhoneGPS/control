@@ -1,0 +1,9 @@
+Package: com.drmdf.phonegps
+Name: PhoneGPS
+Version: 1.0.1
+Architecture: iphoneos-arm64
+Description: Uses the iPhone's GPS (via GPS2IP over Wi-Fi/Hotspot) as the location source in Waze.
+Maintainer: Dr.MDF
+Author: Dr.MDF
+Section: Tweaks
+Depends: mobilesubstrate (>= 0.9.5000), firmware (>= 15.0)

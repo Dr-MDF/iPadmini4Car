@@ -1,0 +1,9 @@
+Package: com.drmdf.swipetonav
+Name: SwipeToNav
+Version: 1.0.1
+Architecture: iphoneos-arm64
+Description: Swipe left from the home screen to open Waze full screen instead of the Today View.
+Maintainer: Dr.MDF
+Author: Dr.MDF
+Section: Tweaks
+Depends: mobilesubstrate (>= 0.9.5000), firmware (>= 15.0)

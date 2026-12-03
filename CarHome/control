@@ -1,0 +1,8 @@
+Package: com.drmdf.carhome
+Name: CarHome
+Version: 1.0.1
+Architecture: iphoneos-arm64
+Description: Car home screen for iPad
+Maintainer: Dr.MDF
+Author: Dr.MDF
+Section: Utilities

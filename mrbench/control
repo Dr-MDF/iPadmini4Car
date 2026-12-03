@@ -1,0 +1,8 @@
+Package: com.drmdf.mrbench
+Name: mrbench
+Version: 1.0.1
+Architecture: iphoneos-arm64
+Description: Media command latency benchmark.
+Maintainer: Dr.MDF
+Author: Dr.MDF
+Section: Utilities

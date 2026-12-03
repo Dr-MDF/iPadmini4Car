@@ -1,4 +1,4 @@
-// CarHome by Dr.MDF - MIT License
+// iPadmini4Car by Dr.MDF - MIT License
 // PhoneGPS: feeds the iPhone's GPS (streamed as NMEA by GPS2IP over Wi-Fi /
 // Personal Hotspot) into CoreLocation inside chosen apps (Waze by default).
 //

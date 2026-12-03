@@ -1,4 +1,4 @@
-// CarHome by Dr.MDF - MIT License
+// iPadmini4Car by Dr.MDF - MIT License
 // CarHomeSB: SpringBoard side of the car setup.
 //  - com.drmdf.carhome.split    -> open CarHome next to Waze (Split View)
 //  - com.drmdf.carhome.snap     -> save a screenshot to /var/mobile/carhome-snap.png
@@ -362,6 +362,10 @@ static void startPowerWatch(void) {
 %ctor {
     listen("com.drmdf.carhome.snap", ^{ saveScreenshot(); });
     listen("com.drmdf.carhome.split", ^{ openSplit(); });
+    // CarHome quits to switch language; bring it back beside the navigation app.
+    listen("com.drmdf.carhome.restart", ^{
+        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 1200 * NSEC_PER_MSEC), dispatch_get_main_queue(), ^{ openSplit(); });
+    });
     for (NSInteger c = 1; c <= 4; c++) {
         NSString *name = [NSString stringWithFormat:@"com.drmdf.carhome.split%ld", (long)c];
         listen(name.UTF8String, ^{ [@{@"SpaceConfiguration": @(c)} writeToFile:kPrefsPath atomically:YES]; openSplit(); });

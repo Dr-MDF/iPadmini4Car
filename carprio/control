@@ -1,6 +1,6 @@
 Package: com.drmdf.carprio
 Name: carprio
-Version: 1.0.1
+Version: 1.0.2
 Architecture: iphoneos-arm64
 Description: Keeps Spotify ahead of Waze for CPU.
 Maintainer: Dr.MDF

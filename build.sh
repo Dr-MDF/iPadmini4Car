@@ -1,5 +1,5 @@
 #!/bin/sh
-# CarHome by Dr.MDF - MIT License
+# iPadmini4Car by Dr.MDF - MIT License
 # Build every package into ./dist. Needs Theos (THEOS env var) with the
 # iPhoneOS 15.6 SDK, and ldid on PATH.
 set -e

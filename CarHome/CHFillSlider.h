@@ -1,4 +1,4 @@
-// CarHome by Dr.MDF - MIT License
+// iPadmini4Car by Dr.MDF - MIT License
 #import <UIKit/UIKit.h>
 
 // Thick Control-Center style slider: a rounded bar that fills from the left.

@@ -1,4 +1,4 @@
-// CarHome by Dr.MDF - MIT License
+// iPadmini4Car by Dr.MDF - MIT License
 // SwipeToNav: swiping left from the first home screen page (to the Today
 // View / widgets page) opens an app instead, full screen, as a normal app.
 // Default: the navigation app chosen in CarHome (Waze if none). Override with:

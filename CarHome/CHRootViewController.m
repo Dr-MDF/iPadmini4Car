@@ -5,6 +5,7 @@
 #import "CHFillSlider.h"
 #import "CHShortcutGrid.h"
 #import "CHNav.h"
+#import "CHLang.h"
 #import <ContactsUI/ContactsUI.h>
 #import <AVKit/AVKit.h>
 #import <Contacts/Contacts.h>
@@ -141,7 +142,6 @@ static UIColor *CHAccent(void) { return [UIColor colorWithRed:0.20 green:0.60 bl
 - (void)viewDidLoad {
     [super viewDidLoad];
     self.view.backgroundColor = UIColor.blackColor;
-    self.view.semanticContentAttribute = UISemanticContentAttributeForceLeftToRight;
     _nameCache = [NSMutableDictionary dictionary];
     _contacts = [CNContactStore new];
 
@@ -220,7 +220,17 @@ static UIColor *CHAccent(void) { return [UIColor colorWithRed:0.20 green:0.60 bl
     route.activeTintColor = CHAccent();
     [route.widthAnchor constraintEqualToConstant:52].active = YES;
     [route.heightAnchor constraintEqualToConstant:52].active = YES;
-    UIStackView *clock = [[UIStackView alloc] initWithArrangedSubviews:@[_time, dateCol, [UIView new], route]];
+    // Language switch beside the audio output picker.
+    UIButton *lang = [UIButton buttonWithType:UIButtonTypeSystem];
+    [lang setImage:[UIImage systemImageNamed:@"globe"] forState:UIControlStateNormal];
+    [lang setTitle:CHIsHebrew() ? @" English" : @" עברית" forState:UIControlStateNormal];
+    lang.titleLabel.font = [UIFont systemFontOfSize:17 weight:UIFontWeightSemibold];
+    lang.tintColor = UIColor.lightGrayColor;
+    [lang setContentCompressionResistancePriority:UILayoutPriorityRequired forAxis:UILayoutConstraintAxisHorizontal];
+    [lang setContentHuggingPriority:UILayoutPriorityRequired forAxis:UILayoutConstraintAxisHorizontal];
+    [lang addAction:[UIAction actionWithHandler:^(UIAction *a) { CHSetLanguage(CHIsHebrew() ? @"en" : @"he"); }]
+       forControlEvents:UIControlEventTouchUpInside];
+    UIStackView *clock = [[UIStackView alloc] initWithArrangedSubviews:@[_time, dateCol, [UIView new], lang, route]];
     clock.spacing = 16;
     clock.alignment = UIStackViewAlignmentCenter;
 
@@ -290,7 +300,7 @@ static UIColor *CHAccent(void) { return [UIColor colorWithRed:0.20 green:0.60 bl
     [_brightness addTarget:self action:@selector(brightnessChanged) forControlEvents:UIControlEventValueChanged];
 
     UILabel *hint = [self label:15 weight:UIFontWeightMedium];
-    hint.text = @"⌄  Scroll down for places and calls";
+    hint.text = L(@"⌄  Scroll down for places and calls", @"⌄  גלול למטה למקומות ולשיחות");
     hint.textColor = UIColor.grayColor;
     hint.textAlignment = NSTextAlignmentCenter;
 
@@ -308,10 +318,10 @@ static UIColor *CHAccent(void) { return [UIColor colorWithRed:0.20 green:0.60 bl
     nav.showsMenuAsPrimaryAction = YES;
     __weak UIButton *weakNav = nav;
     void (^refresh)(void) = ^{
-        [weakNav setTitle:[NSString stringWithFormat:@"Navigation: %@ ▾", CHNavApp.current.name] forState:UIControlStateNormal];
+        [weakNav setTitle:[NSString stringWithFormat:L(@"Navigation: %@ ▾", @"ניווט: %@ ▾"), CHNavApp.current.name] forState:UIControlStateNormal];
     };
     refresh();
-    nav.menu = [UIMenu menuWithTitle:@"Navigation app" children:@[[UIDeferredMenuElement elementWithProvider:^(void (^done)(NSArray *)) {
+    nav.menu = [UIMenu menuWithTitle:L(@"Navigation app", @"אפליקציית ניווט") children:@[[UIDeferredMenuElement elementWithProvider:^(void (^done)(NSArray *)) {
         NSMutableArray *items = [NSMutableArray array];
         for (CHNavApp *app in CHNavApp.installed) {
             UIAction *a = [UIAction actionWithTitle:app.name image:nil identifier:nil handler:^(UIAction *x) {
@@ -323,7 +333,7 @@ static UIColor *CHAccent(void) { return [UIColor colorWithRed:0.20 green:0.60 bl
         }
         done(items);
     }]]];
-    UIStackView *row = [[UIStackView alloc] initWithArrangedSubviews:@[[self header:@"Shortcuts"], [UIView new], nav]];
+    UIStackView *row = [[UIStackView alloc] initWithArrangedSubviews:@[[self header:L(@"Shortcuts", @"קיצורים")], [UIView new], nav]];
     row.alignment = UIStackViewAlignmentCenter;
     return row;
 }
@@ -336,14 +346,14 @@ static UIColor *CHAccent(void) { return [UIColor colorWithRed:0.20 green:0.60 bl
     _recentList = [self column];
     _recentList.spacing = 8;
     UILabel *hint = [self label:15 weight:UIFontWeightMedium];
-    hint.text = @"Drag to reorder · Long-press to remove · Places come from your Waze favorites";
+    hint.text = L(@"Drag to reorder · Long-press to remove · Places come from your Waze favorites", @"גרירה מסדרת · לחיצה ארוכה מסירה · מקומות מגיעים מהשמורים ב-Waze");
     hint.textColor = UIColor.grayColor;
     UILabel *recentHeader = [self label:20 weight:UIFontWeightBold];
-    recentHeader.text = @"Recent calls";
+    recentHeader.text = L(@"Recent calls", @"שיחות אחרונות");
     recentHeader.textColor = UIColor.lightGrayColor;
     UIStackView *page = [self column];
     UILabel *credit = [self label:13 weight:UIFontWeightMedium];
-    credit.text = @"CarHome by Dr.MDF";
+    credit.text = @"iPadmini4Car by Dr.MDF";
     credit.textColor = [UIColor colorWithWhite:0.35 alpha:1];
     credit.textAlignment = NSTextAlignmentCenter;
     for (UIView *v in @[[self shortcutsHeader], _grid, hint, recentHeader, _recentList, credit]) [page addArrangedSubview:v];
@@ -422,8 +432,8 @@ static UIColor *CHAccent(void) { return [UIColor colorWithRed:0.20 green:0.60 bl
     tf.dateFormat = @"HH:mm";
     _time.text = [tf stringFromDate:now];
     NSDateFormatter *df = [NSDateFormatter new];
-    df.locale = [NSLocale localeWithLocaleIdentifier:@"en_US"];
-    df.dateFormat = @"EEEE, MMMM d";
+    df.locale = [NSLocale localeWithLocaleIdentifier:CHIsHebrew() ? @"he_IL" : @"en_US"];
+    df.dateFormat = CHIsHebrew() ? @"EEEE, d בMMMM" : @"EEEE, MMMM d";
     _date.text = [df stringFromDate:now];
 
     static NSUInteger ticks;
@@ -431,10 +441,10 @@ static UIColor *CHAccent(void) { return [UIColor colorWithRed:0.20 green:0.60 bl
         float level = UIDevice.currentDevice.batteryLevel;
         double temp = CHBatteryTemperature();
         NSMutableString *s = [NSMutableString string];
-        if (level >= 0) [s appendFormat:@"Battery %d%%", (int)lroundf(level * 100)];
+        if (level >= 0) [s appendFormat:L(@"Battery %d%%", @"סוללה %d%%"), (int)lroundf(level * 100)];
         if (!isnan(temp)) [s appendFormat:@"  ·  %.0f°", temp];
         BOOL hot = !isnan(temp) && temp >= kHotBatteryCelsius;
-        if (hot) [s appendString:@"  ·  Too hot! Move it out of the sun"];
+        if (hot) [s appendString:L(@"  ·  Too hot! Move it out of the sun", @"  ·  חם מדי! להוציא מהשמש")];
         _battery.text = s;
         _battery.textColor = hot ? UIColor.systemRedColor : UIColor.lightGrayColor;
     }
@@ -453,7 +463,7 @@ static UIColor *CHAccent(void) { return [UIColor colorWithRed:0.20 green:0.60 bl
         else { np.elapsed = _seekTarget; np.elapsedAt = [NSDate date]; }
     }
     _np = np;
-    _title.text = np.title.length ? np.title : @"Nothing playing";
+    _title.text = np.title.length ? np.title : L(@"Nothing playing", @"שום דבר לא מתנגן");
     _artist.text = np.artist ?: @"";
     _artwork.image = np.artwork ?: [UIImage systemImageNamed:@"music.note"];
     _artwork.contentMode = np.artwork ? UIViewContentModeScaleAspectFill : UIViewContentModeCenter;
@@ -498,7 +508,7 @@ static NSString *fmt(double s) {
 }
 // Spotify needs a moment to fetch the next song; show that right away.
 - (void)showSkipping {
-    _title.text = @"Loading…";
+    _title.text = L(@"Loading…", @"טוען…");
     _artist.text = @"";
     _np.elapsed = 0;
     _np.elapsedAt = [NSDate date];

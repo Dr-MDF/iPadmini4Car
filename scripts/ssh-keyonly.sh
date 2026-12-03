@@ -1,5 +1,5 @@
 #!/bin/sh
-# CarHome by Dr.MDF - MIT License
+# iPadmini4Car by Dr.MDF - MIT License
 # Give root SSH access with the Mac's key, and turn off SSH password logins.
 # After this, SSH (USB or Wi-Fi) accepts only the key, so the short mobile
 # password can no longer be used to log in over the network.

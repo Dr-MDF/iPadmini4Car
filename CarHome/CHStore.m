@@ -1,5 +1,6 @@
-// CarHome by Dr.MDF - MIT License
+// iPadmini4Car by Dr.MDF - MIT License
 #import "CHStore.h"
+#import "CHLang.h"
 #include <sqlite3.h>
 
 @implementation CHShortcut
@@ -48,7 +49,7 @@ static NSArray<CHShortcut *> *wazePlaces(void) {
             s.kind = CHShortcutPlace;
             s.wazeType = sqlite3_column_int(st, 1);
             NSString *name = stringColumn(st, 0) ?: @"";
-            s.name = s.wazeType == 1 ? @"Home" : s.wazeType == 2 ? @"Work" : name;
+            s.name = s.wazeType == 1 ? L(@"Home", @"הביתה") : s.wazeType == 2 ? L(@"Work", @"לעבודה") : name;
             s.value = [NSString stringWithFormat:@"%.6f,%.6f",
                        sqlite3_column_int64(st, 2) / 1e6, sqlite3_column_int64(st, 3) / 1e6];
             s.identifier = [@"place:" stringByAppendingString:name];

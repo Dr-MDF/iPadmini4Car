@@ -1,6 +1,6 @@
 Package: com.drmdf.wazesplitfix
 Name: WazeSplitFix
-Version: 1.0.1
+Version: 1.0.2
 Architecture: iphoneos-arm64
 Description: Keeps Waze screens inside their Split View half.
 Maintainer: Dr.MDF

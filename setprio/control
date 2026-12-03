@@ -1,6 +1,6 @@
 Package: com.drmdf.setprio
 Name: setprio
-Version: 1.0.1
+Version: 1.0.2
 Architecture: iphoneos-arm64
 Description: Set Darwin scheduling role of a process.
 Maintainer: Dr.MDF

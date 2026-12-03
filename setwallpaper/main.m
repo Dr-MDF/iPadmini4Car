@@ -1,4 +1,4 @@
-// CarHome by Dr.MDF - MIT License
+// iPadmini4Car by Dr.MDF - MIT License
 // setwallpaper <image> : set an image as lock + home screen wallpaper.
 // Runs as its own process (calling this from inside SpringBoard deadlocks).
 #import <UIKit/UIKit.h>

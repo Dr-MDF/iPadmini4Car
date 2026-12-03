@@ -1,4 +1,4 @@
-// CarHome by Dr.MDF - MIT License
+// iPadmini4Car by Dr.MDF - MIT License
 // mrbench <toggle|next> [runs] : send a media command and measure how long until
 // the now-playing info really changes (play state for toggle, title for next).
 #import <Foundation/Foundation.h>

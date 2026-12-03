@@ -1,6 +1,6 @@
 Package: com.drmdf.axset
 Name: axset
-Version: 1.0.1
+Version: 1.0.2
 Architecture: iphoneos-arm64
 Description: Toggle Reduce Transparency and Reduce Motion.
 Maintainer: Dr.MDF

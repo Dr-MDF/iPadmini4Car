@@ -1,4 +1,4 @@
-// CarHome by Dr.MDF - MIT License
+// iPadmini4Car by Dr.MDF - MIT License
 // setprio <pid> <fg|ui|bg|normal|show>
 //  fg     = Darwin role UI_FOCAL (scheduled like the foreground app)
 //  bg     = Darwin background (lowest CPU, throttled I/O)

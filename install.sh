@@ -1,5 +1,5 @@
 #!/bin/sh
-# CarHome by Dr.MDF - MIT License
+# iPadmini4Car by Dr.MDF - MIT License
 # Install ./dist onto the iPad over SSH, as root.
 # Usage:  ./install.sh <ssh target> [extra ssh options]
 #   USB:   iproxy 2222 22 &   then   ./install.sh root@localhost -p 2222

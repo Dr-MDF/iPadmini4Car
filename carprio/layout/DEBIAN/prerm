@@ -1,4 +1,4 @@
 #!/bin/sh
-# CarHome by Dr.MDF - MIT License
+# iPadmini4Car by Dr.MDF - MIT License
 launchctl unload /var/jb/Library/LaunchDaemons/com.drmdf.carprio.plist 2>/dev/null
 exit 0

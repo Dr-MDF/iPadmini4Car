@@ -1,4 +1,4 @@
-// CarHome by Dr.MDF - MIT License
+// iPadmini4Car by Dr.MDF - MIT License
 // axset [transparency 0|1] [motion 0|1] : Reduce Transparency / Reduce Motion
 #include <stdio.h>
 #include <stdlib.h>

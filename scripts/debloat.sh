@@ -1,5 +1,5 @@
 #!/bin/sh
-# CarHome by Dr.MDF - MIT License
+# iPadmini4Car by Dr.MDF - MIT License
 # Debloat for iPad mini 4 (iPad5,1) on iPadOS 15.8.4, Dopamine rootless jailbreak.
 # Disables background daemons that a car media/navigation iPad does not need.
 # Nothing is deleted: each daemon is only marked "disabled" in launchd.

@@ -4,7 +4,7 @@ ARCHS = arm64
 include $(THEOS)/makefiles/common.mk
 
 APPLICATION_NAME = CarHome
-CarHome_FILES = main.m CHAppDelegate.m CHRootViewController.m CHMedia.m CHSystem.m CHStore.m CHFillSlider.m CHShortcutGrid.m CHNav.m
+CarHome_FILES = main.m CHAppDelegate.m CHRootViewController.m CHMedia.m CHSystem.m CHStore.m CHFillSlider.m CHShortcutGrid.m CHNav.m CHLang.m
 CarHome_FRAMEWORKS = UIKit AVKit IOKit Contacts ContactsUI
 CarHome_LIBRARIES = sqlite3
 CarHome_CFLAGS = -fobjc-arc

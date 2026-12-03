@@ -1,4 +1,4 @@
-// CarHome by Dr.MDF - MIT License
+// iPadmini4Car by Dr.MDF - MIT License
 // WazeSplitFix: keep Waze's cards and sheets inside its Split View half,
 // and cap its map at 30 fps.
 

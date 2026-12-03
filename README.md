@@ -1,8 +1,8 @@
-# CarHome — turn an iPad mini 4 into a car head unit
+# iPadmini4Car — turn an iPad mini 4 into a car head unit
 
 **by Dr.MDF**
 
-CarHome turns a jailbroken iPad mini 4 into a dedicated car screen: your
+iPadmini4Car turns a jailbroken iPad mini 4 into a dedicated car screen: your
 navigation app on one side, a big driver-friendly dashboard on the other, and
 it wakes up and goes to sleep with the car.
 
@@ -16,6 +16,9 @@ at the same time.
   now-playing with artwork, large play/pause/skip buttons, a draggable
   progress bar, thick volume and brightness sliders, and an audio output
   picker (Bluetooth / car stereo).
+- **English or Hebrew**: the globe button next to the audio picker switches
+  the dashboard's language (and right-to-left layout). The first launch
+  follows the iPad's language.
 - **Split View with your navigation app.** Opens automatically side by side
   and remembers the split ratio you drag to.
 - **Choose your navigation app**: Waze (default), Google Maps or Apple Maps
@@ -162,5 +165,5 @@ Then delete the Car app in TrollStore.
 
 ## Credits and license
 
-Created by **Dr.MDF**. Released under the [MIT License](LICENSE). Keep the
+iPadmini4Car is created by **Dr.MDF**. Released under the [MIT License](LICENSE). Keep the
 copyright notice when you reuse or redistribute this code.

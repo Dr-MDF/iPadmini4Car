@@ -1,4 +1,4 @@
-// CarHome by Dr.MDF - MIT License
+// iPadmini4Car by Dr.MDF - MIT License
 #import "CHAppDelegate.h"
 #import "CHRootViewController.h"
 

@@ -1,4 +1,4 @@
-// CarHome by Dr.MDF - MIT License
+// iPadmini4Car by Dr.MDF - MIT License
 #import <Foundation/Foundation.h>
 
 typedef NS_ENUM(NSInteger, CHShortcutKind) { CHShortcutPlace, CHShortcutContact };

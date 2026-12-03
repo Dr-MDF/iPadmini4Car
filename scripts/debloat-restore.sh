@@ -1,5 +1,5 @@
 #!/bin/sh
-# CarHome by Dr.MDF - MIT License
+# iPadmini4Car by Dr.MDF - MIT License
 # Undo debloat.sh: re-enables every daemon it disabled.
 # Usage (as root):  sh debloat-restore.sh
 LOG=/var/mobile/debloat.log

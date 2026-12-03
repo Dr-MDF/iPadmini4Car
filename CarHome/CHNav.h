@@ -1,4 +1,4 @@
-// CarHome by Dr.MDF - MIT License
+// iPadmini4Car by Dr.MDF - MIT License
 #import <Foundation/Foundation.h>
 
 // The navigation app shown next to CarHome. Chosen in CarHome; shared with the

@@ -1,4 +1,4 @@
-// carprio (CarHome by Dr.MDF): keeps the car iPad's CPU priorities right. Every 3 s:
+// carprio (iPadmini4Car by Dr.MDF): keeps the car iPad's CPU priorities right. Every 3 s:
 //   Spotify            -> Darwin role UI_FOCAL (as if it were on screen)
 //   navigation app     -> role NON_UI (still draws, but yields to Spotify);
 //                         the one chosen in CarHome, Waze by default

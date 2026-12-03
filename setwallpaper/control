@@ -1,6 +1,6 @@
 Package: com.drmdf.setwallpaper
 Name: setwallpaper
-Version: 1.0.1
+Version: 1.0.2
 Architecture: iphoneos-arm64
 Description: Command-line tool to set the wallpaper.
 Maintainer: Dr.MDF

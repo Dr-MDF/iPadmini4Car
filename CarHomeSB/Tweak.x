@@ -205,6 +205,7 @@ static BOOL isDaytime(void) {
 // Brightness is remembered separately for day and night: unplugging saves the
 // current level into the current period; plugging in restores the level of the
 // period it is now. Missing period: derived from the other one.
+static const float kMinBrightness = 0.15f;
 static void saveDrivingBrightness(float b) {
     NSMutableDictionary *pr = [[NSDictionary dictionaryWithContentsOfFile:kPowerPrefs] mutableCopy] ?: [NSMutableDictionary dictionary];
     NSString *key = isDaytime() ? @"DayBrightness" : @"NightBrightness";
@@ -220,6 +221,7 @@ static float drivingBrightness(void) {
     BOOL isDay = isDaytime();
     float b = isDay ? (day ? day.floatValue : night ? MIN(1.0f, night.floatValue * 2.5f) : 1.0f)
                     : (night ? night.floatValue : day ? MAX(0.1f, day.floatValue * 0.4f) : 0.35f);
+    b = MAX(kMinBrightness, b);  // never wake into an unreadable screen
     plog(@"%@ -> brightness %.2f", isDay ? @"day" : @"night", b);
     return b;
 }
@@ -331,6 +333,7 @@ static void powerOff(void) {
 }
 
 static BOOL gOnPower;
+static BOOL gActive;  // the mode last applied: YES = driving, NO = asleep
 static NSUInteger gPowerGen;
 static void powerChanged(void) {
     UIDeviceBatteryState st = UIDevice.currentDevice.batteryState;
@@ -339,13 +342,19 @@ static void powerChanged(void) {
     gOnPower = on;
     NSUInteger gen = ++gPowerGen;
     plog(@"battery state %ld -> %@", (long)st, on ? @"on power" : @"on battery");
-    if (!on) {  // remember the driving brightness now, before iOS starts dimming
+    // Remember the driving brightness now, before iOS starts dimming. Only when
+    // the iPad was really in driving mode: a short blip while it sleeps would
+    // otherwise save the sleep brightness and restore a black screen next time.
+    if (!on && gActive) {
         float cur = UIScreen.mainScreen.brightness;
-        if (cur > 0.05) saveDrivingBrightness(cur);
+        if (cur >= kMinBrightness) saveDrivingBrightness(cur);
+        else plog(@"not saving low brightness %.2f", cur);
     }
     // Debounce: act only if the state holds (cranking the engine can drop 12 V briefly).
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (on ? 2 : 8) * NSEC_PER_SEC), dispatch_get_main_queue(), ^{
         if (gen != gPowerGen) { plog(@"ignored short %@", on ? @"on" : @"off"); return; }
+        if (on == gActive) { plog(@"already %@", on ? @"on" : @"off"); return; }
+        gActive = on;
         on ? powerOn() : powerOff();
     });
 }
@@ -354,6 +363,7 @@ static void startPowerWatch(void) {
     UIDevice.currentDevice.batteryMonitoringEnabled = YES;
     UIDeviceBatteryState st = UIDevice.currentDevice.batteryState;
     gOnPower = st == UIDeviceBatteryStateCharging || st == UIDeviceBatteryStateFull;
+    gActive = gOnPower;
     [NSNotificationCenter.defaultCenter addObserverForName:UIDeviceBatteryStateDidChangeNotification object:nil
         queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification *n) { powerChanged(); }];
     plog(@"power watch started, on power=%d", gOnPower);
@@ -370,8 +380,8 @@ static void startPowerWatch(void) {
         NSString *name = [NSString stringWithFormat:@"com.drmdf.carhome.split%ld", (long)c];
         listen(name.UTF8String, ^{ [@{@"SpaceConfiguration": @(c)} writeToFile:kPrefsPath atomically:YES]; openSplit(); });
     }
-    listen("com.drmdf.carhome.poweron", ^{ powerOn(); });
-    listen("com.drmdf.carhome.poweroff", ^{ powerOff(); });
+    listen("com.drmdf.carhome.poweron", ^{ gActive = YES; powerOn(); });
+    listen("com.drmdf.carhome.poweroff", ^{ gActive = NO; powerOff(); });
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 5 * NSEC_PER_SEC), dispatch_get_main_queue(), ^{ startPowerWatch(); });
     NSLog(@"[CarHomeSB] loaded");
 }

@@ -46,6 +46,14 @@ static double nmeaToDegrees(NSString *value, NSString *hemisphere) {
     return result;
 }
 
+// Height comes from GGA, a separate sentence; RMC has none.
+// $GPGGA,hhmmss,llll.ll,a,yyyyy.yy,a,fix,satellites,hdop,altitude,M,...
+static double gAltitude = 0;  // reader thread only
+static void parseGGA(NSString *line) {
+    NSArray<NSString *> *f = [line componentsSeparatedByString:@","];
+    if (f.count > 9 && f[6].intValue > 0 && f[9].length) gAltitude = f[9].doubleValue;
+}
+
 // $GPRMC,hhmmss,A,llll.ll,a,yyyyy.yy,a,speedKnots,course,ddmmyy,...
 static CLLocation *parseRMC(NSString *line) {
     NSRange star = [line rangeOfString:@"*"];
@@ -58,12 +66,16 @@ static CLLocation *parseRMC(NSString *line) {
     double speed = f[7].length ? f[7].doubleValue * 0.514444 : -1;  // knots -> m/s
     double course = f[8].length ? f[8].doubleValue : -1;
     if (speed < 0.5) course = -1;  // course is meaningless when standing still
+    // Every accuracy must be valid. With verticalAccuracy -1 Waze files the fix
+    // as "no gps reception": no speedometer, and it refuses to recalculate.
     return [[CLLocation alloc] initWithCoordinate:CLLocationCoordinate2DMake(lat, lon)
-                                         altitude:0
+                                         altitude:gAltitude
                                horizontalAccuracy:5
-                                 verticalAccuracy:-1
+                                 verticalAccuracy:8
                                            course:course
+                                   courseAccuracy:course < 0 ? -1 : 10
                                             speed:speed
+                                    speedAccuracy:speed < 0 ? -1 : 1
                                         timestamp:[NSDate date]];
 }
 
@@ -151,6 +163,7 @@ static void readerLoop(void) {
                 NSString *line = [[NSString alloc] initWithBytes:bytes length:len encoding:NSASCIIStringEncoding];
                 [buffer replaceBytesInRange:NSMakeRange(0, len + 1) withBytes:NULL length:0];
                 line = [line stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet];
+                if ([line hasPrefix:@"$GPGGA"] || [line hasPrefix:@"$GNGGA"]) { parseGGA(line); continue; }
                 if (!([line hasPrefix:@"$GPRMC"] || [line hasPrefix:@"$GNRMC"])) continue;
                 CLLocation *loc = parseRMC(line);
                 if (!loc) continue;
@@ -195,6 +208,9 @@ static void readerLoop(void) {
                           sel == @selector(locationManager:didUpdateToLocation:fromLocation:))) {
         return;  // iPad's own Wi-Fi fix: ignore, the iPhone feed wins
     }
+    // The iPad has no GPS, so its own "location unknown" errors are routine on
+    // the road. Passed on, they make Waze drop the iPhone's good fix.
+    if (feedIsFresh() && sel == @selector(locationManager:didFailWithError:)) return;
     id target = _target;
     if (target) [invocation invokeWithTarget:target];
 }

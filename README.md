@@ -28,9 +28,13 @@ at the same time.
   and remembers the split ratio you drag to.
 - **Choose your navigation app**: Waze (default), Google Maps or Apple Maps
   (from the menu in the Car app).
-- **Shortcuts page**: your saved Waze places (Home, Work, favorites) and
-  favorite contacts as big tiles. Drag to reorder, long-press to hide or remove.
-  Recent calls (synced from your iPhone) are one tap away.
+- **Three pages, one swipe apart**: player, calls, places. Each swipe turns
+  exactly one page; nothing scrolls freely.
+- **Calls page**: favorite contacts as big tiles, and recent calls synced from
+  your iPhone. One tap calls right away through the iPhone, without asking to
+  confirm.
+- **Places page**: your saved Waze places (Home, Work, favorites) as big tiles.
+  Drag to reorder, long-press to hide or remove (also on the calls page).
 - **Power automation** (the car's 12 V is the trigger):
   - Car on: wakes the screen, unlocks (no passcode), turns Low Power Mode off,
     restores your driving brightness and opens the split screen.
@@ -91,8 +95,11 @@ at the same time.
    ```
 5. Open the **Car** app once and allow Contacts access (used for names in
    recent calls).
-6. Pick your navigation app in the Car app: scroll down, then tap
+6. Pick your navigation app in the Car app: swipe to the last page, then tap
    **Navigation: … ▾**.
+7. For calls: sign in to **FaceTime** on the iPad with the same Apple ID as the
+   iPhone, and allow the iPad in the iPhone's *Settings → Phone → Calls on
+   Other Devices*. Without FaceTime the iPad silently ignores incoming calls.
 
 Optional debloat (run as root on the iPad):
 

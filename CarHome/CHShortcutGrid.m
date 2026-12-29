@@ -16,7 +16,7 @@
         _icon.tintColor = UIColor.whiteColor;
         _icon.contentMode = UIViewContentModeScaleAspectFit;
         _title = [UILabel new];
-        _title.font = [UIFont systemFontOfSize:21 weight:UIFontWeightBold];
+        _title.font = [UIFont systemFontOfSize:33 weight:UIFontWeightHeavy];
         _title.textColor = UIColor.whiteColor;
         _title.textAlignment = NSTextAlignmentCenter;
         _title.adjustsFontSizeToFitWidth = YES;
@@ -24,14 +24,14 @@
         UIStackView *s = [[UIStackView alloc] initWithArrangedSubviews:@[_icon, _title]];
         s.axis = UILayoutConstraintAxisVertical;
         s.alignment = UIStackViewAlignmentCenter;
-        s.spacing = 8;
+        s.spacing = 4;
         s.translatesAutoresizingMaskIntoConstraints = NO;
         [self.contentView addSubview:s];
         [NSLayoutConstraint activateConstraints:@[
             [s.centerXAnchor constraintEqualToAnchor:self.contentView.centerXAnchor],
             [s.centerYAnchor constraintEqualToAnchor:self.contentView.centerYAnchor],
-            [s.leadingAnchor constraintGreaterThanOrEqualToAnchor:self.contentView.leadingAnchor constant:8],
-            [_icon.heightAnchor constraintEqualToConstant:36],
+            [s.leadingAnchor constraintGreaterThanOrEqualToAnchor:self.contentView.leadingAnchor constant:6],
+            [_icon.heightAnchor constraintEqualToConstant:30],
             [_icon.widthAnchor constraintEqualToConstant:44],
         ]];
     }
@@ -47,10 +47,13 @@
     UICollectionView *_collection;
     NSLayoutConstraint *_height;
     NSMutableArray<CHShortcut *> *_items;
+    CHShortcutKind _kind;
+    CGFloat _width;
 }
 
-- (instancetype)initWithFrame:(CGRect)frame {
-    if ((self = [super initWithFrame:frame])) {
+- (instancetype)initWithKind:(CHShortcutKind)kind {
+    if ((self = [super initWithFrame:CGRectZero])) {
+        _kind = kind;
         UICollectionViewFlowLayout *layout = [UICollectionViewFlowLayout new];
         layout.minimumInteritemSpacing = 14;
         layout.minimumLineSpacing = 14;
@@ -66,6 +69,7 @@
         _collection.translatesAutoresizingMaskIntoConstraints = NO;
         [self addSubview:_collection];
         _height = [_collection.heightAnchor constraintEqualToConstant:120];
+        _height.priority = 999;  // the page never grows past one screen
         [NSLayoutConstraint activateConstraints:@[
             [_collection.topAnchor constraintEqualToAnchor:self.topAnchor],
             [_collection.bottomAnchor constraintEqualToAnchor:self.bottomAnchor],
@@ -78,13 +82,18 @@
 }
 
 - (void)reload {
-    _items = [CHStore.shortcuts mutableCopy];
+    _items = [[CHStore.shortcuts filteredArrayUsingPredicate:
+        [NSPredicate predicateWithFormat:@"kind == %d", (int)_kind]] mutableCopy];
     [_collection reloadData];
     [self setNeedsLayout];
 }
 
 - (void)layoutSubviews {
     [super layoutSubviews];
+    if (fabs(_width - self.bounds.size.width) > 0.5) {  // names are split to fit the tile width
+        _width = self.bounds.size.width;
+        [_collection reloadData];
+    }
     [_collection.collectionViewLayout invalidateLayout];
     [_collection layoutIfNeeded];
     CGFloat h = _collection.collectionViewLayout.collectionViewContentSize.height;
@@ -94,20 +103,20 @@
 #pragma mark - Data
 
 - (NSInteger)collectionView:(UICollectionView *)cv numberOfItemsInSection:(NSInteger)section {
-    return _items.count + 1;  // + "add contact"
+    return _items.count;
 }
 
 - (UICollectionViewCell *)collectionView:(UICollectionView *)cv cellForItemAtIndexPath:(NSIndexPath *)ip {
     CHTileCell *cell = [cv dequeueReusableCellWithReuseIdentifier:@"t" forIndexPath:ip];
     UIImageSymbolConfiguration *cfg = [UIImageSymbolConfiguration configurationWithPointSize:30 weight:UIImageSymbolWeightSemibold];
-    if (ip.item == (NSInteger)_items.count) {
-        cell.title.text = T(@"Contact");
-        cell.icon.image = [UIImage systemImageNamed:@"plus" withConfiguration:cfg];
-        cell.contentView.backgroundColor = [UIColor colorWithWhite:0.18 alpha:1];
-        return cell;
-    }
     CHShortcut *s = _items[ip.item];
     cell.title.text = s.name;
+    // A long full name goes on two lines, so it stays as large as the short ones.
+    CGFloat room = [self columnWidth] - 12;
+    NSRange space = [s.name rangeOfString:@" "];
+    BOOL split = [self tileHeight] >= kTallTile && space.length && [s.name sizeWithAttributes:@{NSFontAttributeName: cell.title.font}].width > room;
+    cell.title.numberOfLines = split ? 2 : 1;
+    if (split) cell.title.text = [s.name stringByReplacingCharactersInRange:space withString:@"\n"];
     NSString *symbol;
     UIColor *color;
     if (s.kind == CHShortcutContact) {
@@ -122,15 +131,28 @@
     return cell;
 }
 
+- (NSInteger)columns {
+    CGFloat w = _collection.bounds.size.width;
+    return w > 560 ? 4 : w > 380 ? 3 : 2;
+}
+
+// The page doesn't scroll: with many tiles, make them lower.
+static const CGFloat kTallTile = 124;  // room for an icon and two large lines
+- (CGFloat)tileHeight {
+    NSInteger columns = [self columns], rows = (_items.count + columns - 1) / columns;
+    return rows <= 3 ? kTallTile : rows == 4 ? 92 : 76;
+}
+
+- (CGFloat)columnWidth {
+    NSInteger columns = [self columns];
+    return floor((_collection.bounds.size.width - 14 * (columns - 1)) / columns);
+}
+
 - (CGSize)collectionView:(UICollectionView *)cv layout:(UICollectionViewLayout *)layout sizeForItemAtIndexPath:(NSIndexPath *)ip {
-    CGFloat w = cv.bounds.size.width;
-    NSInteger columns = w > 560 ? 4 : w > 380 ? 3 : 2;
-    CGFloat side = floor((w - 14 * (columns - 1)) / columns);
-    return CGSizeMake(side, 110);
+    return CGSizeMake([self columnWidth], [self tileHeight]);
 }
 
 - (void)collectionView:(UICollectionView *)cv didSelectItemAtIndexPath:(NSIndexPath *)ip {
-    if (ip.item == (NSInteger)_items.count) { if (self.onAddContact) self.onAddContact(); return; }
     if (self.onTap) self.onTap(_items[ip.item]);
 }
 
@@ -138,15 +160,6 @@
 
 - (UIContextMenuConfiguration *)collectionView:(UICollectionView *)cv contextMenuConfigurationForItemAtIndexPath:(NSIndexPath *)ip point:(CGPoint)point {
     __weak typeof(self) weakSelf = self;
-    if (ip.item == (NSInteger)_items.count) {
-        return [UIContextMenuConfiguration configurationWithIdentifier:nil previewProvider:nil actionProvider:^UIMenu *(NSArray *s) {
-            return [UIMenu menuWithChildren:@[[UIAction actionWithTitle:T(@"Show hidden Waze places")
-                image:[UIImage systemImageNamed:@"arrow.uturn.backward"] identifier:nil handler:^(UIAction *a) {
-                    [CHStore unhideAllPlaces];
-                    [weakSelf reload];
-                }]]];
-        }];
-    }
     CHShortcut *s = _items[ip.item];
     NSString *title = s.kind == CHShortcutContact ? T(@"Remove contact") : T(@"Hide (stays in Waze)");
     return [UIContextMenuConfiguration configurationWithIdentifier:nil previewProvider:nil actionProvider:^UIMenu *(NSArray *x) {

@@ -10,8 +10,13 @@
 #import <AVKit/AVKit.h>
 #import <Contacts/Contacts.h>
 #include <math.h>
+#ifdef CH_DEBUG
+#include <notify.h>
+#endif
 
-// Three pages, scrolled vertically: 1) player  2) navigation shortcuts  3) calls.
+// Three pages, one swipe apart: 1) player  2) calls  3) places. Each page is
+// exactly one screen high, so nothing scrolls freely while driving. Calls and
+// places are apart because the same name can be on both, and one tap dials.
 // Every page is a single column so it works full screen and as a narrow
 // Split View panel next to Waze.
 
@@ -19,20 +24,53 @@ static const double kHotBatteryCelsius = 40.0;
 static UIColor *CHCard(void) { return [UIColor colorWithWhite:0.12 alpha:1]; }
 static UIColor *CHAccent(void) { return [UIColor colorWithRed:0.20 green:0.60 blue:1.0 alpha:1]; }
 
+// Buttons react instantly (no scroll delay), but a swipe that starts on a button
+// must turn the page, never press it: one tap on a name places a call.
+@interface CHPager : UIScrollView
+@end
+@implementation CHPager
+- (BOOL)touchesShouldCancelInContentView:(UIView *)view {
+    return ![view isKindOfClass:CHFillSlider.class];  // sliders keep their own drags
+}
+@end
+
+// Stacks fixed-height rows and shows only as many as fit completely.
+@interface CHRowsView : UIView
+@property (nonatomic, copy) NSArray<UIView *> *rows;
+@end
+@implementation CHRowsView
+static const CGFloat kRowHeight = 72, kRowGap = 10;
+- (void)setRows:(NSArray<UIView *> *)rows {
+    for (UIView *v in _rows) [v removeFromSuperview];
+    _rows = [rows copy];
+    for (UIView *v in _rows) [self addSubview:v];
+    [self setNeedsLayout];
+}
+- (void)layoutSubviews {
+    [super layoutSubviews];
+    CGFloat y = 0;
+    for (UIView *v in _rows) {
+        v.hidden = y + kRowHeight > self.bounds.size.height + 0.5;
+        v.frame = CGRectMake(0, y, self.bounds.size.width, kRowHeight);
+        y += kRowHeight + kRowGap;
+    }
+}
+@end
+
 @interface CHRootViewController () <CNContactPickerDelegate, UIScrollViewDelegate>
 @end
 
 @implementation CHRootViewController {
-    UIScrollView *_pager;
+    CHPager *_pager;
+    NSInteger _page;
     UILabel *_time, *_date, *_battery;
     UILabel *_title, *_artist, *_elapsedLabel, *_durationLabel;
     UIImageView *_artwork;
     UIButton *_playButton;
     UIView *_progressTrack, *_progressFill;
     CHFillSlider *_volume, *_brightness;
-    UIStackView *_recentList;
-    CHShortcutGrid *_grid;
-    UIView *_shortcutsPage;
+    CHRowsView *_recentList;
+    CHShortcutGrid *_contactGrid, *_placeGrid;
     CHNowPlaying *_np;
     // After a tap, Spotify takes a moment to report the new state. Until it
     // agrees (or a few seconds pass) keep showing what the user asked for, so
@@ -145,7 +183,8 @@ static UIColor *CHAccent(void) { return [UIColor colorWithRed:0.20 green:0.60 bl
     _nameCache = [NSMutableDictionary dictionary];
     _contacts = [CNContactStore new];
 
-    _pager = [UIScrollView new];
+    _pager = [CHPager new];
+    _pager.pagingEnabled = YES;
     _pager.delaysContentTouches = NO;   // buttons react instantly instead of after a scroll check
     _pager.delegate = self;
     _pager.showsVerticalScrollIndicator = NO;
@@ -160,10 +199,7 @@ static UIColor *CHAccent(void) { return [UIColor colorWithRed:0.20 green:0.60 bl
         [_pager.trailingAnchor constraintEqualToAnchor:safe.trailingAnchor],
     ]];
 
-    UIStackView *shortcuts = [self column];
-    shortcuts.spacing = 24;
-    [shortcuts addArrangedSubview:[self shortcutsSection]];
-    NSArray<UIView *> *pages = @[[self playerPage], shortcuts];
+    NSArray<UIView *> *pages = @[[self playerPage], [self callsPage], [self placesPage]];
     UIView *previous = nil;
     for (UIView *content in pages) {
         UIView *page = [UIView new];
@@ -172,24 +208,16 @@ static UIColor *CHAccent(void) { return [UIColor colorWithRed:0.20 green:0.60 bl
         content.translatesAutoresizingMaskIntoConstraints = NO;
         [page addSubview:content];
         NSLayoutConstraint *maxWidth = [content.widthAnchor constraintEqualToConstant:720];
-        if (previous) _shortcutsPage = page;
-        if (!previous) {  // the player page uses exactly the full height
-            [page.heightAnchor constraintEqualToAnchor:_pager.frameLayoutGuide.heightAnchor].active = YES;
-            [NSLayoutConstraint activateConstraints:@[
-                [content.topAnchor constraintEqualToAnchor:page.topAnchor constant:18],
-                [content.bottomAnchor constraintEqualToAnchor:page.bottomAnchor constant:-10],
-            ]];
-        }
         maxWidth.priority = UILayoutPriorityDefaultHigh;
         [NSLayoutConstraint activateConstraints:@[
             [page.widthAnchor constraintEqualToAnchor:_pager.frameLayoutGuide.widthAnchor],
-            [page.heightAnchor constraintGreaterThanOrEqualToAnchor:_pager.frameLayoutGuide.heightAnchor],
+            [page.heightAnchor constraintEqualToAnchor:_pager.frameLayoutGuide.heightAnchor],
             [page.leadingAnchor constraintEqualToAnchor:_pager.contentLayoutGuide.leadingAnchor],
             [page.topAnchor constraintEqualToAnchor:previous ? previous.bottomAnchor : _pager.contentLayoutGuide.topAnchor],
             [content.centerXAnchor constraintEqualToAnchor:page.centerXAnchor],
-            [content.bottomAnchor constraintLessThanOrEqualToAnchor:page.bottomAnchor constant:-18],
+            [content.topAnchor constraintEqualToAnchor:page.topAnchor constant:18],
+            [content.bottomAnchor constraintEqualToAnchor:page.bottomAnchor constant:-10],
             [content.leadingAnchor constraintGreaterThanOrEqualToAnchor:page.leadingAnchor constant:18],
-            [content.topAnchor constraintGreaterThanOrEqualToAnchor:page.topAnchor constant:18],
             maxWidth,
         ]];
         previous = page;
@@ -204,6 +232,17 @@ static UIColor *CHAccent(void) { return [UIColor colorWithRed:0.20 green:0.60 bl
     [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(becameActive)
                                                name:UIApplicationDidBecomeActiveNotification object:nil];
     [self becameActive];
+#ifdef CH_DEBUG
+    for (int i = 0; i < 3; i++) {
+        int token;
+        notify_register_dispatch([NSString stringWithFormat:@"com.drmdf.carhome.debug.page%d", i].UTF8String, &token,
+                                 dispatch_get_main_queue(), ^(int t) {
+            [weakSelf debugShowPage:i];
+            [[NSString stringWithFormat:@"%@\nrows=%lu list=%@ calls=%lu", CHDialCheck(@"0500000000"), (unsigned long)self->_recentList.rows.count,
+                NSStringFromCGRect(self->_recentList.frame), (unsigned long)[CHStore recentCalls:6].count] writeToFile:@"/var/mobile/carhome-debug.txt" atomically:YES encoding:NSUTF8StringEncoding error:nil];
+        });
+    }
+#endif
 }
 
 - (UIView *)playerPage {
@@ -327,13 +366,20 @@ static UIColor *CHAccent(void) { return [UIColor colorWithRed:0.20 green:0.60 bl
     return page;
 }
 
-// "Shortcuts" title plus a menu to pick the navigation app shown beside CarHome.
-- (UIView *)shortcutsHeader {
+- (UIStackView *)headerRow:(NSString *)title button:(UIButton *)button {
+    UIStackView *row = [[UIStackView alloc] initWithArrangedSubviews:@[[self header:title], [UIView new], button]];
+    row.alignment = UIStackViewAlignmentCenter;
+    return row;
+}
+
+// Menu to pick the navigation app shown beside CarHome, and to bring back hidden places.
+- (UIButton *)navigationButton {
     UIButton *nav = [UIButton buttonWithType:UIButtonTypeSystem];
     nav.titleLabel.font = [UIFont systemFontOfSize:18 weight:UIFontWeightSemibold];
     nav.tintColor = UIColor.lightGrayColor;
     nav.showsMenuAsPrimaryAction = YES;
     __weak UIButton *weakNav = nav;
+    __weak typeof(self) weakSelf = self;
     void (^refresh)(void) = ^{
         [weakNav setTitle:[NSString stringWithFormat:T(@"Navigation: %@ ▾"), CHNavApp.current.name] forState:UIControlStateNormal];
     };
@@ -348,42 +394,56 @@ static UIColor *CHAccent(void) { return [UIColor colorWithRed:0.20 green:0.60 bl
             a.state = [app.bundleID isEqualToString:CHNavApp.current.bundleID] ? UIMenuElementStateOn : UIMenuElementStateOff;
             [items addObject:a];
         }
+        [items addObject:[UIAction actionWithTitle:T(@"Show hidden Waze places")
+            image:[UIImage systemImageNamed:@"arrow.uturn.backward"] identifier:nil handler:^(UIAction *x) {
+                [CHStore unhideAllPlaces];
+                [weakSelf reloadShortcuts];
+            }]];
         done(items);
     }]]];
-    UIStackView *row = [[UIStackView alloc] initWithArrangedSubviews:@[[self header:T(@"Shortcuts")], [UIView new], nav]];
-    row.alignment = UIStackViewAlignmentCenter;
-    return row;
+    return nav;
 }
 
-- (UIView *)shortcutsSection {
-    _grid = [CHShortcutGrid new];
+- (UIView *)callsPage {
     __weak typeof(self) weakSelf = self;
-    _grid.onTap = ^(CHShortcut *s) { [weakSelf runShortcut:s]; };
-    _grid.onAddContact = ^{ [weakSelf addContact]; };
-    _recentList = [self column];
-    _recentList.spacing = 8;
-    UILabel *hint = [self label:15 weight:UIFontWeightMedium];
-    hint.text = T(@"Drag to reorder · Long-press to remove · Places come from your Waze favorites");
-    hint.textColor = UIColor.grayColor;
+    _contactGrid = [[CHShortcutGrid alloc] initWithKind:CHShortcutContact];
+    _contactGrid.onTap = ^(CHShortcut *s) { [weakSelf call:s.value]; };
+    UIButton *add = [self smallButton:[@"+ " stringByAppendingString:T(@"Contact")] action:^{ [weakSelf addContact]; }];
+    add.tintColor = UIColor.lightGrayColor;
     UILabel *recentHeader = [self label:20 weight:UIFontWeightBold];
     recentHeader.text = T(@"Recent calls");
     recentHeader.textColor = UIColor.lightGrayColor;
+    _recentList = [CHRowsView new];  // takes whatever height is left on the page
+    [_recentList setContentHuggingPriority:1 forAxis:UILayoutConstraintAxisVertical];
     UIStackView *page = [self column];
+    for (UIView *v in @[[self headerRow:T(@"Calls") button:add], _contactGrid, recentHeader, _recentList]) [page addArrangedSubview:v];
+    return page;
+}
+
+- (UIView *)placesPage {
+    _placeGrid = [[CHShortcutGrid alloc] initWithKind:CHShortcutPlace];
+    _placeGrid.onTap = ^(CHShortcut *s) { [CHNavApp.current navigateToCoordinate:s.value]; };  // by coordinates, no free-text search
+    UILabel *hint = [self label:15 weight:UIFontWeightMedium];
+    hint.text = T(@"Drag to reorder · Long-press to remove · Places come from your Waze favorites");
+    hint.textColor = UIColor.grayColor;
+    UIView *space = [UIView new];
+    [space setContentHuggingPriority:1 forAxis:UILayoutConstraintAxisVertical];
     UILabel *credit = [self label:13 weight:UIFontWeightMedium];
     credit.text = @"iPadmini4Car by Dr.MDF";
     credit.textColor = [UIColor colorWithWhite:0.35 alpha:1];
     credit.textAlignment = NSTextAlignmentCenter;
-    for (UIView *v in @[[self shortcutsHeader], _grid, hint, recentHeader, _recentList, credit]) [page addArrangedSubview:v];
-    [page setCustomSpacing:28 afterView:hint];
-    [page setCustomSpacing:28 afterView:_recentList];
+    UIStackView *page = [self column];
+    for (UIView *v in @[[self headerRow:T(@"Shortcuts") button:[self navigationButton]], _placeGrid, hint, space, credit]) [page addArrangedSubview:v];
     return page;
 }
 
 #pragma mark - Dynamic content
 
+- (void)reloadShortcuts { [_contactGrid reload]; [_placeGrid reload]; }
+
 - (void)rebuildCalls {
     __weak typeof(self) weakSelf = self;
-    for (UIView *v in _recentList.arrangedSubviews) [v removeFromSuperview];
+    NSMutableArray<UIView *> *rows = [NSMutableArray array];
     NSDateFormatter *f = [NSDateFormatter new];
     f.dateFormat = @"HH:mm  d/M";
     for (CHRecentCall *c in [CHStore recentCalls:6]) {
@@ -395,10 +455,13 @@ static UIColor *CHAccent(void) { return [UIColor colorWithRed:0.20 green:0.60 bl
         UIImageView *icon = [[UIImageView alloc] initWithImage:[UIImage systemImageNamed:
             c.outgoing ? @"phone.arrow.up.right.fill" : (c.answered ? @"phone.arrow.down.left.fill" : @"phone.down.fill")]];
         icon.tintColor = (!c.outgoing && !c.answered) ? UIColor.systemRedColor : UIColor.lightGrayColor;
-        UILabel *n = [self label:20 weight:UIFontWeightSemibold];
+        UILabel *n = [self label:30 weight:UIFontWeightBold];
         n.text = name;
-        UILabel *d = [self label:15 weight:UIFontWeightRegular];
-        d.textColor = UIColor.grayColor;
+        UILabel *d = [self label:17 weight:UIFontWeightMedium];
+        d.textColor = UIColor.lightGrayColor;
+        // The name gets the room; the time keeps its natural size.
+        [d setContentCompressionResistancePriority:UILayoutPriorityRequired forAxis:UILayoutConstraintAxisHorizontal];
+        [n setContentCompressionResistancePriority:UILayoutPriorityDefaultLow forAxis:UILayoutConstraintAxisHorizontal];
         d.text = [f stringFromDate:c.date];
         UIStackView *s = [[UIStackView alloc] initWithArrangedSubviews:@[icon, n, [UIView new], d]];
         s.spacing = 12;
@@ -410,10 +473,10 @@ static UIColor *CHAccent(void) { return [UIColor colorWithRed:0.20 green:0.60 bl
             [s.leadingAnchor constraintEqualToAnchor:row.leadingAnchor constant:16],
             [s.trailingAnchor constraintEqualToAnchor:row.trailingAnchor constant:-16],
             [s.centerYAnchor constraintEqualToAnchor:row.centerYAnchor],
-            [row.heightAnchor constraintEqualToConstant:58],
         ]];
-        [_recentList addArrangedSubview:row];
+        [rows addObject:row];
     }
+    _recentList.rows = rows;
 }
 
 - (NSString *)contactNameFor:(NSString *)number {
@@ -433,7 +496,7 @@ static UIColor *CHAccent(void) { return [UIColor colorWithRed:0.20 green:0.60 bl
     float v = CHGetVolume();
     if (v >= 0) _volume.value = v;
     [CHMedia.shared start];
-    [_grid reload];
+    [self reloadShortcuts];
     if ([CNContactStore authorizationStatusForEntityType:CNEntityTypeContacts] == CNAuthorizationStatusNotDetermined) {
         [_contacts requestAccessForEntityType:CNEntityTypeContacts completionHandler:^(BOOL granted, NSError *e) {
             dispatch_async(dispatch_get_main_queue(), ^{ [self rebuildCalls]; });
@@ -554,11 +617,6 @@ static NSString *fmt(double s) {
     [UIApplication.sharedApplication openURL:[NSURL URLWithString:url] options:@{} completionHandler:nil];
 }
 
-- (void)runShortcut:(CHShortcut *)s {
-    if (s.kind == CHShortcutContact) { [self call:s.value]; return; }
-    [CHNavApp.current navigateToCoordinate:s.value];  // by coordinates, no free-text search
-}
-
 - (void)addContact {
     CNContactPickerViewController *picker = [CNContactPickerViewController new];
     picker.delegate = self;
@@ -572,19 +630,42 @@ static NSString *fmt(double s) {
     if (!number.length) return;
     NSString *name = [CNContactFormatter stringFromContact:property.contact style:CNContactFormatterStyleFullName];
     [CHStore addContactNamed:name number:number];
-    [_grid reload];
+    [self reloadShortcuts];
 }
 
-// Snap to either the player or the top of the shortcuts when a drag ends near them.
-- (void)scrollViewWillEndDragging:(UIScrollView *)sv withVelocity:(CGPoint)v targetContentOffset:(inout CGPoint *)target {
-    CGFloat second = _shortcutsPage.frame.origin.y;
-    if (target->y < second) target->y = (target->y > second / 2 || v.y > 0.3) && v.y > -0.3 ? second : 0;
+- (void)scrollViewDidEndDragging:(UIScrollView *)sv willDecelerate:(BOOL)decelerate {
+    if (!decelerate) [self scrollViewDidEndDecelerating:sv];
 }
 
+- (void)scrollViewDidEndDecelerating:(UIScrollView *)sv {
+    _page = lround(sv.contentOffset.y / MAX(1, sv.bounds.size.height));
+}
+
+// Rotating or dragging the Split View divider changes the page height: stay on the same page.
+- (void)viewDidLayoutSubviews {
+    [super viewDidLayoutSubviews];
+    if (_pager.dragging || _pager.decelerating) return;
+    CGFloat y = _page * _pager.bounds.size.height;
+    if (fabs(_pager.contentOffset.y - y) > 0.5) _pager.contentOffset = CGPointMake(0, y);
+}
+
+// One tap calls right away through the iPhone, without iOS asking to confirm.
 - (void)call:(NSString *)number {
+    static NSDate *last;  // a nervous double tap must not dial twice
+    if (last && -last.timeIntervalSinceNow < 3) return;
+    last = [NSDate date];
     NSString *digits = [[number componentsSeparatedByCharactersInSet:
-        [NSCharacterSet characterSetWithCharactersInString:@"+0123456789"].invertedSet] componentsJoinedByString:@""];
-    [self open:[@"tel://" stringByAppendingString:digits]];
+        [NSCharacterSet characterSetWithCharactersInString:@"+*#0123456789"].invertedSet] componentsJoinedByString:@""];
+    if (!digits.length || CHDial(digits)) return;
+    NSString *escaped = [digits stringByReplacingOccurrencesOfString:@"#" withString:@"%23"];
+    [self open:[@"tel://" stringByAppendingString:escaped]];  // fallback: iOS asks first
 }
+
+#ifdef CH_DEBUG
+- (void)debugShowPage:(NSInteger)page {
+    _page = page;
+    _pager.contentOffset = CGPointMake(0, page * _pager.bounds.size.height);
+}
+#endif
 
 @end

@@ -67,3 +67,54 @@ void CHSetVolume(float value) {
 void CHRequestSplitWithNav(void) {
     notify_post("com.drmdf.carhome.split");
 }
+
+#pragma mark - Calls
+
+// tel: links always ask "Call?" first. The Phone app's own framework can dial
+// directly; it needs the com.apple.telephonyutilities.callservicesd entitlement.
+static id callCenter(void) {
+    dlopen("/System/Library/PrivateFrameworks/TelephonyUtilities.framework/TelephonyUtilities", RTLD_LAZY);
+    Class cls = NSClassFromString(@"TUCallCenter");
+    return [cls respondsToSelector:@selector(sharedInstance)]
+        ? ((id (*)(id, SEL))objc_msgSend)(cls, @selector(sharedInstance)) : nil;
+}
+
+static id dialRequest(NSString *number) {
+    id center = callCenter();
+    SEL managerSel = NSSelectorFromString(@"providerManager"), phoneSel = NSSelectorFromString(@"telephonyProvider");
+    if (![center respondsToSelector:managerSel]) return nil;
+    id manager = ((id (*)(id, SEL))objc_msgSend)(center, managerSel);
+    if (![manager respondsToSelector:phoneSel]) return nil;
+    id provider = ((id (*)(id, SEL))objc_msgSend)(manager, phoneSel);
+    Class requestClass = NSClassFromString(@"TUDialRequest"), handleClass = NSClassFromString(@"TUHandle");
+    SEL initSel = NSSelectorFromString(@"initWithProvider:"), handleSel = NSSelectorFromString(@"handleWithDestinationID:");
+    if (!provider || ![requestClass instancesRespondToSelector:initSel] || ![handleClass respondsToSelector:handleSel]) return nil;
+    id request = ((id (*)(id, SEL, id))objc_msgSend)([requestClass alloc], initSel, provider);
+    id handle = ((id (*)(id, SEL, id))objc_msgSend)(handleClass, handleSel, number);
+    ((void (*)(id, SEL, id))objc_msgSend)(request, NSSelectorFromString(@"setHandle:"), handle);
+    ((void (*)(id, SEL, BOOL))objc_msgSend)(request, NSSelectorFromString(@"setShowUIPrompt:"), NO);
+    return request;
+}
+
+static BOOL canDial(id request) {
+    id center = callCenter();
+    SEL valid = NSSelectorFromString(@"isValid"), can = NSSelectorFromString(@"canDialWithRequest:");
+    return request && [request respondsToSelector:valid] && ((BOOL (*)(id, SEL))objc_msgSend)(request, valid) &&
+           [center respondsToSelector:can] && ((BOOL (*)(id, SEL, id))objc_msgSend)(center, can, request);
+}
+
+BOOL CHDial(NSString *number) {
+    id request = dialRequest(number);
+    SEL dial = NSSelectorFromString(@"dialWithRequest:");
+    if (!canDial(request) || ![callCenter() respondsToSelector:dial]) return NO;
+    return ((id (*)(id, SEL, id))objc_msgSend)(callCenter(), dial, request) != nil;
+}
+
+#ifdef CH_DEBUG
+// Builds and validates a request without dialing.
+NSString *CHDialCheck(NSString *number) {
+    id request = dialRequest(number);
+    return [NSString stringWithFormat:@"canDial=%d errors=%@ request=%@", canDial(request),
+            request ? ((id (*)(id, SEL))objc_msgSend)(request, NSSelectorFromString(@"validityErrors")) : nil, request];
+}
+#endif

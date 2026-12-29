@@ -2,11 +2,10 @@
 #import <UIKit/UIKit.h>
 #import "CHStore.h"
 
-// Home-screen style grid of shortcuts (Waze places + favorite contacts).
+// Home-screen style grid of one kind of shortcut: Waze places or favorite contacts.
 //  - tap: run it        - drag: reorder        - long press: menu (remove)
-//  - last tile "+" adds a contact
 @interface CHShortcutGrid : UIView
+- (instancetype)initWithKind:(CHShortcutKind)kind;
 @property (nonatomic, copy) void (^onTap)(CHShortcut *shortcut);
-@property (nonatomic, copy) void (^onAddContact)(void);
 - (void)reload;
 @end

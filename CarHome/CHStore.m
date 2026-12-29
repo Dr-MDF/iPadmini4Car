@@ -92,7 +92,12 @@ static NSArray<CHShortcut *> *contacts(void) {
 }
 
 + (void)saveOrder:(NSArray<CHShortcut *> *)shortcuts {
-    [defaults() setObject:[shortcuts valueForKey:@"identifier"] forKey:@"shortcutOrder"];
+    // Contacts and places are ordered separately: keep the other kind's order.
+    NSArray *ids = [shortcuts valueForKey:@"identifier"];
+    NSMutableArray *order = [[defaults() arrayForKey:@"shortcutOrder"] mutableCopy] ?: [NSMutableArray array];
+    [order removeObjectsInArray:ids];
+    [order addObjectsFromArray:ids];
+    [defaults() setObject:order forKey:@"shortcutOrder"];
 }
 
 + (void)addContactNamed:(NSString *)name number:(NSString *)number {

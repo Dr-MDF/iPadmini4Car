@@ -10,3 +10,9 @@ void CHSetVolume(float value);
 
 // Ask SpringBoard (CarHomeSB tweak) to show the navigation app with CarHome beside it.
 void CHRequestSplitWithNav(void);
+
+// Call a number through the iPhone at once, with no confirmation. NO if that isn't possible.
+BOOL CHDial(NSString *number);
+#ifdef CH_DEBUG
+NSString *CHDialCheck(NSString *number);
+#endif
